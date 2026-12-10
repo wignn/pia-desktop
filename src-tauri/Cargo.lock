@@ -2849,7 +2849,7 @@ dependencies = [
 
 [[package]]
 name = "pia"
-version = "4.2.8"
+version = "4.2.9"
 dependencies = [
  "keyring",
  "pia-sdk",
