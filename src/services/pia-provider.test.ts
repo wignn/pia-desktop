@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { PiaProvider } from './pia-provider'
+import { normalizeRealtimeNewsEvent } from './news-realtime'
 
 describe('PiaProvider - 15m Fallback and Aggregation', () => {
   let provider: PiaProvider
@@ -12,6 +13,69 @@ describe('PiaProvider - 15m Fallback and Aggregation', () => {
       getWsUrl: vi.fn().mockReturnValue('wss://ws.pia.test')
     } as any
     provider = new PiaProvider(mockCredManager)
+  })
+
+  it.each([
+    ['forex_news.new', 'forex_news', 'Forex headline', 'Macro'],
+    ['stock.news.new', 'stock_news', 'Stock headline', 'Stocks']
+  ])('normalizes backend %s news push events', (event, channel, title, category) => {
+    const articles = normalizeRealtimeNewsEvent({
+      event,
+      channel,
+      data: {
+        id: `event-${event}`,
+        original_title: title,
+        summary: 'Breaking market update',
+        original_url: `https://example.com/${event}`,
+        source_name: 'Reuters',
+        published_at: '2026-12-10T12:00:00Z'
+      }
+    })
+
+    expect(articles).toHaveLength(1)
+    expect(articles[0]).toMatchObject({
+      id: `event-${event}`,
+      title,
+      category,
+      url: `https://example.com/${event}`,
+      publishedAt: Date.parse('2026-12-10T12:00:00Z')
+    })
+  })
+
+  it('forwards backend forex and stock news push envelopes to news listeners', () => {
+    const socketListeners = new Map<string, (payload: unknown) => void>()
+    ;(provider as any).client = {
+      realtime: {
+        on: (event: string, listener: (payload: unknown) => void) => socketListeners.set(event, listener),
+        getState: () => 'AUTHENTICATED'
+      }
+    }
+    ;(provider as any).setupRealtimeListeners()
+    const received: unknown[] = []
+    provider.on('news:on-update', (payload) => received.push(payload))
+
+    socketListeners.get('raw')?.({
+      event: 'forex_news.new',
+      channel: 'forex_news',
+      data: { id: 'forex-1', original_title: 'EUR/USD jumps' }
+    })
+    socketListeners.get('raw')?.({
+      event: 'stock.news.new',
+      channel: 'stock_news',
+      data: { id: 'stock-1', original_title: 'Stocks rally' }
+    })
+
+    expect(received).toHaveLength(2)
+    expect((received[0] as any[])[0]).toMatchObject({ id: 'forex-1', title: 'EUR/USD jumps' })
+    expect((received[1] as any[])[0]).toMatchObject({ id: 'stock-1', title: 'Stocks rally' })
+  })
+
+  it('ignores market data that is not a news event', () => {
+    expect(normalizeRealtimeNewsEvent({
+      event: 'market.trade',
+      channel: 'market_data',
+      data: { tick: { symbol: 'EURUSD' } }
+    })).toEqual([])
   })
 
   it('uses recorded cTrader receipt time only for live ticks and protects them from late snapshots', () => {

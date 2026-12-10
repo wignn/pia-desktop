@@ -250,7 +250,10 @@ export async function createTauriApi(): Promise<TerminalAPI> {
       getLatest: () => piaProvider.getLatestNews(),
       getById: (id: string) => piaProvider.getNewsById(id),
       onUpdate: (callback: (article: any) => void) =>
-        piaProvider.on(IPC_CHANNELS.NEWS_ON_UPDATE, callback)
+        piaProvider.on(IPC_CHANNELS.NEWS_ON_UPDATE, callback),
+      isRealtimeConnected: () => piaProvider.getConnectionState().status === 'connected',
+      onConnectionState: (callback: (state: ConnectionState) => void) =>
+        piaProvider.on(IPC_CHANNELS.MARKET_ON_CONNECTION_STATE, callback)
     },
 
     economic: {

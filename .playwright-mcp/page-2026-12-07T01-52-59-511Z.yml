@@ -1,0 +1,129 @@
+- generic [active] [ref=f7e1]:
+  - link "Skip to main content" [ref=f7e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=f7e3]:
+    - banner [ref=f7e4]:
+      - generic [ref=f7e5]:
+        - link "ORCA Alpha home" [ref=f7e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=f7e8]: ORCA Alpha
+        - navigation "Main navigation" [ref=f7e9]:
+          - link "Desktop" [ref=f7e10] [cursor=pointer]:
+            - /url: /#workspace
+          - link "Markets" [ref=f7e11] [cursor=pointer]:
+            - /url: /#market-summary
+          - link "News & events" [ref=f7e12] [cursor=pointer]:
+            - /url: /#market-context
+          - link "Developers" [ref=f7e13] [cursor=pointer]:
+            - /url: /portal
+          - link "Download" [ref=f7e14] [cursor=pointer]:
+            - /url: /#desktop
+    - main [ref=f7e15]:
+      - generic [ref=f7e16]:
+        - generic [ref=f7e17]:
+          - text: Your PIA workspace
+          - heading "Your account" [level=1] [ref=f7e18]
+          - paragraph [ref=f7e19]: Manage SDK access keys, review usage, and request plan changes.
+        - generic [ref=f7e20]:
+          - link "SDK documentation" [ref=f7e21] [cursor=pointer]:
+            - /url: /portal/docs
+          - link "← Platform" [ref=f7e22] [cursor=pointer]:
+            - /url: /portal
+      - generic [ref=f7e23]: Loading account...
+      - navigation "Account sections" [ref=f7e24]:
+        - button "Overview" [ref=f7e25] [cursor=pointer]
+        - button "SDK access" [ref=f7e26] [cursor=pointer]
+        - button "Plans" [ref=f7e27] [cursor=pointer]
+        - button "Settings" [ref=f7e28] [cursor=pointer]
+      - generic [ref=f7e29]:
+        - article [ref=f7e30]:
+          - text: Profile
+          - heading "Developer" [level=2] [ref=f7e31]
+          - paragraph [ref=f7e32]: Your private PIA workspace.
+          - generic [ref=f7e33]:
+            - generic [ref=f7e34]: PI
+            - strong [ref=f7e36]: Developer Account
+        - article [ref=f7e37]:
+          - text: USAGE & QUOTA
+          - heading "SDK usage" [level=2] [ref=f7e38]
+          - paragraph [ref=f7e39]: Loading live consumption telemetry...
+        - article [ref=f7e40]:
+          - generic [ref=f7e41]:
+            - generic [ref=f7e42]:
+              - text: Your plan
+              - heading "Free tier" [level=2] [ref=f7e43]
+              - paragraph [ref=f7e44]:
+                - text: "Cost:"
+                - strong [ref=f7e45]: IDR 0 / mo
+            - button "Change plan →" [ref=f7e46] [cursor=pointer]
+          - generic [ref=f7e47]:
+            - generic [ref=f7e48]:
+              - term [ref=f7e49]: Daily request limit
+              - definition [ref=f7e50]: "100"
+            - generic [ref=f7e51]:
+              - term [ref=f7e52]: Concurrent streams
+              - definition [ref=f7e53]: 1 connection(s)
+            - generic [ref=f7e54]:
+              - term [ref=f7e55]: Burst rate limit
+              - definition [ref=f7e56]: 10 req / min
+            - generic [ref=f7e57]:
+              - term [ref=f7e58]: News history
+              - definition [ref=f7e59]: 1 days
+        - article [ref=f7e60]:
+          - generic [ref=f7e61]:
+            - generic [ref=f7e62]:
+              - text: HISTORICAL VOLUME
+              - heading "Daily Request Traffic" [level=2] [ref=f7e63]
+              - paragraph [ref=f7e64]: SDK requests recorded over the last 14 days.
+            - generic [ref=f7e65]: "PEAK: 10 REQ/DAY"
+          - generic [ref=f7e66]: No request activity recorded in this period yet.
+        - article [ref=f7e67]:
+          - generic [ref=f7e68]:
+            - generic [ref=f7e69]:
+              - text: Authentication keys
+              - heading "0 active keys" [level=2] [ref=f7e70]
+            - button "Manage keys →" [ref=f7e71] [cursor=pointer]
+          - paragraph [ref=f7e72]: Keep full keys in a private environment variable and use them with PIA SDK.
+          - generic [ref=f7e73]: No keys provisioned yet. Select "Manage keys" to create one.
+    - contentinfo [ref=f7e75]:
+      - generic [ref=f7e76]:
+        - generic [ref=f7e77]:
+          - generic [ref=f7e78]:
+            - link "ORCA Alpha" [ref=f7e79] [cursor=pointer]:
+              - /url: /
+            - paragraph [ref=f7e80]: A desktop workspacefor market research.
+          - navigation "Product links" [ref=f7e81]:
+            - heading "Products" [level=2] [ref=f7e82]
+            - link "Web terminal (opens in a new tab)" [ref=f7e83] [cursor=pointer]:
+              - /url: https://terminal.wign.dev
+              - text: Web terminal
+              - generic [ref=f7e84]: (opens in a new tab)
+            - link "ORCA Alpha Desktop" [ref=f7e85] [cursor=pointer]:
+              - /url: /#desktop
+            - link "PIA SDK" [ref=f7e86] [cursor=pointer]:
+              - /url: /portal
+          - navigation "Resources" [ref=f7e87]:
+            - heading "Resources" [level=2] [ref=f7e88]
+            - link "SDK documentation" [ref=f7e89] [cursor=pointer]:
+              - /url: /portal/docs
+            - link "Desktop releases (opens in a new tab)" [ref=f7e90] [cursor=pointer]:
+              - /url: https://github.com/wignn/pia-desktop/releases/latest
+              - text: Desktop releases
+              - generic [ref=f7e91]: (opens in a new tab)
+            - link "Your account" [ref=f7e92] [cursor=pointer]:
+              - /url: /portal/account
+          - navigation "Explore markets" [ref=f7e93]:
+            - heading "Market context" [level=2] [ref=f7e94]
+            - link "Prices & charts" [ref=f7e95] [cursor=pointer]:
+              - /url: /#market-summary
+            - link "Market news" [ref=f7e96] [cursor=pointer]:
+              - /url: /#market-news
+            - link "Economic calendar" [ref=f7e97] [cursor=pointer]:
+              - /url: /#economic-calendar
+        - generic [ref=f7e98]:
+          - paragraph [ref=f7e99]: © 2026 ORCA Alpha. Proprietary software. All rights reserved.
+          - paragraph [ref=f7e100]: Market data is for research, not investment advice.
+        - paragraph [ref=f7e101]:
+          - link "Third-party licenses" [ref=f7e102] [cursor=pointer]:
+            - /url: /third-party-licenses
+  - alert [ref=f7e103]

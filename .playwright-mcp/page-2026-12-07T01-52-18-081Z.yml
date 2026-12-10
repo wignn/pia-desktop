@@ -1,0 +1,114 @@
+- generic [active] [ref=e1]:
+  - link "Skip to main content" [ref=e2] [cursor=pointer]:
+    - /url: "#main-content"
+  - generic [ref=e3]:
+    - banner [ref=e4]:
+      - generic [ref=e5]:
+        - link "ORCA Alpha home" [ref=e6] [cursor=pointer]:
+          - /url: /
+          - generic [ref=e8]: ORCA Alpha
+        - navigation "Main navigation" [ref=e9]:
+          - link "Desktop" [ref=e10] [cursor=pointer]:
+            - /url: /#workspace
+          - link "Markets" [ref=e11] [cursor=pointer]:
+            - /url: /#market-summary
+          - link "News & events" [ref=e12] [cursor=pointer]:
+            - /url: /#market-context
+          - link "Developers" [ref=e13] [cursor=pointer]:
+            - /url: /portal
+          - link "Download" [ref=e14] [cursor=pointer]:
+            - /url: /#desktop
+    - main [ref=e15]:
+      - generic [ref=e17]:
+        - heading "Your workflow. Powered by PIA SDK." [level=1] [ref=e18]: Your workflow.Powered by PIA SDK.
+        - paragraph [ref=e19]: Take your market research beyond the chart. Work with PIA in Python and TypeScript, on your own terms.
+        - generic [ref=e20]:
+          - link "Start with the SDK" [ref=e21] [cursor=pointer]:
+            - /url: /portal/docs
+          - link "Manage your access" [ref=e22] [cursor=pointer]:
+            - /url: /portal/account
+      - region "Less setup. More exploring." [ref=e23]:
+        - generic [ref=e24]:
+          - heading "Less setup. More exploring." [level=2] [ref=e25]: Less setup.More exploring.
+          - paragraph [ref=e26]: Install the official client library, create an access key in your account, and follow the SDK guide.
+          - link "Read the getting started guide" [ref=e27] [cursor=pointer]:
+            - /url: /portal/docs
+        - generic [ref=e28]:
+          - generic [ref=e29]:
+            - generic [ref=e30]: Start with PIA SDK
+            - button "Copy command" [ref=e31] [cursor=pointer]
+          - generic "PIA SDK installation commands" [ref=e32]:
+            - code [ref=e33]: "# TypeScript / JavaScript npm install @piaa/sdk # Python pip install piaa-sdk"
+          - paragraph [ref=e34]: Choose the package for your project. Follow the SDK guide to configure your access and make your first request.
+          - status [ref=e35]
+      - region "Pick your starting point." [ref=e36]:
+        - heading "Pick your starting point." [level=2] [ref=e37]
+        - generic [ref=e38]:
+          - link "TypeScript The PIA client library for JavaScript and TypeScript. View on npm (opens in a new tab)" [ref=e39] [cursor=pointer]:
+            - /url: https://www.npmjs.com/package/@piaa/sdk
+            - heading "TypeScript" [level=3] [ref=e40]
+            - paragraph [ref=e41]: The PIA client library for JavaScript and TypeScript.
+            - generic [ref=e42]:
+              - text: View on npm
+              - generic [ref=e43]: (opens in a new tab)
+          - link "Python Bring PIA into your Python research workflow. View on PyPI (opens in a new tab)" [ref=e44] [cursor=pointer]:
+            - /url: https://pypi.org/project/piaa-sdk/
+            - heading "Python" [level=3] [ref=e45]
+            - paragraph [ref=e46]: Bring PIA into your Python research workflow.
+            - generic [ref=e47]:
+              - text: View on PyPI
+              - generic [ref=e48]: (opens in a new tab)
+          - link "Your workspace Manage SDK access, review usage, and choose a plan. Open account" [ref=e49] [cursor=pointer]:
+            - /url: /portal/account
+            - heading "Your workspace" [level=3] [ref=e50]
+            - paragraph [ref=e51]: Manage SDK access, review usage, and choose a plan.
+            - generic [ref=e52]: Open account
+          - link "PIA Desktop Download the application for your desktop. View releases (opens in a new tab)" [ref=e53] [cursor=pointer]:
+            - /url: https://github.com/wignn/pia-desktop/releases/latest
+            - heading "PIA Desktop" [level=3] [ref=e54]
+            - paragraph [ref=e55]: Download the application for your desktop.
+            - generic [ref=e56]:
+              - text: View releases
+              - generic [ref=e57]: (opens in a new tab)
+    - contentinfo [ref=e58]:
+      - generic [ref=e59]:
+        - generic [ref=e60]:
+          - generic [ref=e61]:
+            - link "ORCA Alpha" [ref=e62] [cursor=pointer]:
+              - /url: /
+            - paragraph [ref=e63]: A desktop workspacefor market research.
+          - navigation "Product links" [ref=e64]:
+            - heading "Products" [level=2] [ref=e65]
+            - link "Web terminal (opens in a new tab)" [ref=e66] [cursor=pointer]:
+              - /url: https://terminal.wign.dev
+              - text: Web terminal
+              - generic [ref=e67]: (opens in a new tab)
+            - link "ORCA Alpha Desktop" [ref=e68] [cursor=pointer]:
+              - /url: /#desktop
+            - link "PIA SDK" [ref=e69] [cursor=pointer]:
+              - /url: /portal
+          - navigation "Resources" [ref=e70]:
+            - heading "Resources" [level=2] [ref=e71]
+            - link "SDK documentation" [ref=e72] [cursor=pointer]:
+              - /url: /portal/docs
+            - link "Desktop releases (opens in a new tab)" [ref=e73] [cursor=pointer]:
+              - /url: https://github.com/wignn/pia-desktop/releases/latest
+              - text: Desktop releases
+              - generic [ref=e74]: (opens in a new tab)
+            - link "Your account" [ref=e75] [cursor=pointer]:
+              - /url: /portal/account
+          - navigation "Explore markets" [ref=e76]:
+            - heading "Market context" [level=2] [ref=e77]
+            - link "Prices & charts" [ref=e78] [cursor=pointer]:
+              - /url: /#market-summary
+            - link "Market news" [ref=e79] [cursor=pointer]:
+              - /url: /#market-news
+            - link "Economic calendar" [ref=e80] [cursor=pointer]:
+              - /url: /#economic-calendar
+        - generic [ref=e81]:
+          - paragraph [ref=e82]: © 2026 ORCA Alpha. Proprietary software. All rights reserved.
+          - paragraph [ref=e83]: Market data is for research, not investment advice.
+        - paragraph [ref=e84]:
+          - link "Third-party licenses" [ref=e85] [cursor=pointer]:
+            - /url: /third-party-licenses
+  - alert [ref=e86]

@@ -423,6 +423,8 @@ export interface TerminalAPI {
     getLatest: () => Promise<NewsArticle[]>
     getById: (id: string) => Promise<NewsDetailData | null>
     onUpdate?: (callback: (article: NewsArticle | NewsArticle[]) => void) => () => void
+    isRealtimeConnected?: () => boolean
+    onConnectionState?: (callback: (state: ConnectionState) => void) => () => void
   }
   economic: {
     getIndicators: () => Promise<EconomicMetadataData>

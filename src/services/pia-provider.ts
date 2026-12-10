@@ -66,6 +66,7 @@ import {
 import { getAllKnownInstruments, getKnownInstrument } from '@shared/instruments'
 import { parseCalendarTimestamp } from '@shared/calendar-helpers'
 import type { CredentialManager } from './credentials'
+import { normalizeRealtimeNewsEvent } from './news-realtime'
 
 const SYMBOL_CATALOG_TTL_MS = 60_000
 
@@ -352,7 +353,7 @@ export class PiaProvider {
       const candidate = this.extractRealtimeError(payload)
       if (candidate) this.realtimeErrorDetail = candidate
 
-      const realtimeNews = this.extractRealtimeNews(payload)
+      const realtimeNews = normalizeRealtimeNewsEvent(payload)
       if (realtimeNews.length > 0) {
         this.broadcast(IPC_CHANNELS.NEWS_ON_UPDATE, realtimeNews)
       }
@@ -1426,38 +1427,6 @@ export class PiaProvider {
       console.warn(`[PiaProvider] economic.get${kind} failed:`, this.formatProviderError(err))
       return { items: [], total: 0 }
     }
-  }
-
-  private extractRealtimeNews(payload: unknown): NewsArticle[] {
-    if (!payload || typeof payload !== 'object') return []
-    const record = payload as Record<string, unknown>
-    const event = typeof record.event === 'string' ? record.event.toLowerCase() : ''
-    const type = typeof record.type === 'string' ? record.type.toLowerCase() : ''
-    const channel = typeof record.channel === 'string' ? record.channel.toLowerCase() : ''
-
-    const isNewsEvent =
-      event.startsWith('news') || type === 'news' || channel === 'news' || channel.startsWith('news.')
-    if (!isNewsEvent) return []
-
-    const data =
-      record.data && typeof record.data === 'object'
-        ? (record.data as Record<string, unknown>)
-        : record
-    const rawItems = Array.isArray(record.data)
-      ? record.data
-      : Array.isArray(data.items)
-        ? data.items
-        : Array.isArray(data.articles)
-          ? data.articles
-          : data.article && typeof data.article === 'object'
-            ? [data.article]
-            : typeof data.title === 'string' || typeof data.original_title === 'string'
-              ? [data]
-              : []
-
-    return rawItems
-      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
-      .map((item, idx) => this.normalizeNewsArticle(item, `rt-news-${Date.now()}-${idx}`))
   }
 
   private normalizeNewsArticle(item: Record<string, unknown>, fallbackId: string): NewsArticle {

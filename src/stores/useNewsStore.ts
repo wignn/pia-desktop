@@ -90,8 +90,25 @@ let syncGeneration = 0
 let activeSyncConsumers = 0
 let pollTimer: ReturnType<typeof setInterval> | null = null
 let wsUnsubscribe: (() => void) | null = null
+let connectionUnsubscribe: (() => void) | null = null
 let focusHandler: (() => void) | null = null
 let visibilityHandler: (() => void) | null = null
+let realtimeConnected = false
+let fallbackIntervalMs = DEFAULT_POLL_INTERVAL_MS
+
+function stopFallbackPolling(): void {
+  if (pollTimer) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
+}
+
+function startFallbackPolling(): void {
+  if (pollTimer || activeSyncConsumers === 0 || realtimeConnected) return
+  pollTimer = setInterval(() => {
+    if (!realtimeConnected) void useNewsStore.getState().fetchNews({ silent: true, notify: true })
+  }, fallbackIntervalMs)
+}
 
 export const useNewsStore = create<NewsState>((set, get) => ({
   articles: [],
@@ -221,30 +238,48 @@ export const useNewsStore = create<NewsState>((set, get) => ({
 
     if (activeSyncConsumers === 1) {
       const generation = ++syncGeneration
+      fallbackIntervalMs = intervalMs
+      const newsApi = typeof window !== 'undefined' ? window.api?.news : undefined
+      const hasPushListener = typeof newsApi?.onUpdate === 'function'
+      const canObserveConnection = typeof newsApi?.onConnectionState === 'function'
+      realtimeConnected = hasPushListener && canObserveConnection && (newsApi?.isRealtimeConnected?.() ?? false)
       if (get().notificationStartedAt === null) set({ notificationStartedAt: Date.now() })
       const initialSilent = get().articles.length > 0
       void get().fetchNews({ silent: initialSilent, notify: false })
 
-      if (typeof window !== 'undefined' && typeof window.api?.news?.onUpdate === 'function') {
-        wsUnsubscribe = window.api.news.onUpdate((incoming) => {
+      if (typeof newsApi?.onUpdate === 'function') {
+        wsUnsubscribe = newsApi.onUpdate((incoming) => {
           if (generation === syncGeneration) get().ingestRealtimeNews(incoming)
         })
       }
 
-      pollTimer = setInterval(() => {
-        void get().fetchNews({ silent: true, notify: true })
-      }, intervalMs)
+      if (typeof newsApi?.onConnectionState === 'function') {
+        connectionUnsubscribe = newsApi.onConnectionState((state) => {
+          if (generation !== syncGeneration) return
+          const wasConnected = realtimeConnected
+          realtimeConnected = state.status === 'connected'
+
+          if (!realtimeConnected) {
+            startFallbackPolling()
+          } else {
+            stopFallbackPolling()
+            if (!wasConnected) void get().fetchNews({ silent: true, notify: true })
+          }
+        })
+      }
+
+      if (!realtimeConnected) startFallbackPolling()
 
       if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
         focusHandler = () => {
-          void get().fetchNews({ silent: true, notify: true })
+          if (!realtimeConnected) void get().fetchNews({ silent: true, notify: true })
         }
         window.addEventListener('focus', focusHandler)
       }
 
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
         visibilityHandler = () => {
-          if (document.visibilityState === 'visible') {
+          if (document.visibilityState === 'visible' && !realtimeConnected) {
             void get().fetchNews({ silent: true, notify: true })
           }
         }
@@ -261,14 +296,16 @@ export const useNewsStore = create<NewsState>((set, get) => ({
       if (activeSyncConsumers === 0) {
         syncGeneration += 1
         set({ isLoading: false, notifications: [], notificationStartedAt: null })
-        if (pollTimer) {
-          clearInterval(pollTimer)
-          pollTimer = null
-        }
+        stopFallbackPolling()
         if (wsUnsubscribe) {
           wsUnsubscribe()
           wsUnsubscribe = null
         }
+        if (connectionUnsubscribe) {
+          connectionUnsubscribe()
+          connectionUnsubscribe = null
+        }
+        realtimeConnected = false
         if (
           focusHandler &&
           typeof window !== 'undefined' &&

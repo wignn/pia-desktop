@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { useNewsStore, mergeNewsArticles } from './useNewsStore'
+import { normalizeRealtimeNewsEvent } from '../services/news-realtime'
 import type { NewsArticle } from '@shared/types'
 
 describe('useNewsStore real-time news updates', () => {
   const getMock = vi.fn()
   const getLatestMock = vi.fn()
   let updateListener: ((incoming: NewsArticle | NewsArticle[]) => void) | null = null
+  let connectionListener: ((state: { status: string }) => void) | null = null
   const onUpdateUnsubscribe = vi.fn()
 
   beforeEach(() => {
@@ -14,12 +16,20 @@ describe('useNewsStore real-time news updates', () => {
     getLatestMock.mockReset()
     onUpdateUnsubscribe.mockReset()
     updateListener = null
+    connectionListener = null
 
     ;(globalThis as any).window = {
       api: {
         news: {
           get: getMock,
           getLatest: getLatestMock,
+          isRealtimeConnected: vi.fn(() => false),
+          onConnectionState: vi.fn((cb: (state: { status: string }) => void) => {
+            connectionListener = cb
+            return () => {
+              if (connectionListener === cb) connectionListener = null
+            }
+          }),
           onUpdate: vi.fn((cb: (incoming: NewsArticle | NewsArticle[]) => void) => {
             updateListener = cb
             return () => {
@@ -52,6 +62,55 @@ describe('useNewsStore real-time news updates', () => {
   const article = (id: string, publishedAt = Date.now()): NewsArticle => ({
     id, title: `News ${id}`, summary: 'Market update', url: `https://example.com/${id}`,
     source: 'Reuters', publishedAt, category: 'Macro'
+  })
+
+  it('keeps fallback polling if the news push listener is unavailable', async () => {
+    getMock.mockResolvedValue([])
+    getLatestMock.mockResolvedValue([])
+    ;(window.api.news as any).onUpdate = undefined
+    ;(window.api.news as any).isRealtimeConnected = () => true
+    const stop = useNewsStore.getState().startRealtimeSync(15_000)
+    try {
+      await vi.advanceTimersByTimeAsync(1)
+      const initialCalls = getMock.mock.calls.length
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(getMock).toHaveBeenCalledTimes(initialCalls + 1)
+    } finally { stop() }
+  })
+
+  it('stops fallback polling when WebSocket connects and resumes when it disconnects', async () => {
+    getMock.mockResolvedValue([])
+    getLatestMock.mockResolvedValue([])
+    const stop = useNewsStore.getState().startRealtimeSync(15_000)
+    try {
+      await vi.advanceTimersByTimeAsync(1)
+      const callsWhileDisconnected = getMock.mock.calls.length
+      connectionListener?.({ status: 'connected' })
+      await vi.advanceTimersByTimeAsync(1)
+      const callsWhileConnected = getMock.mock.calls.length
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(getMock).toHaveBeenCalledTimes(callsWhileConnected)
+
+      connectionListener?.({ status: 'disconnected' })
+      await vi.advanceTimersByTimeAsync(15_000)
+      expect(getMock).toHaveBeenCalledTimes(callsWhileConnected + 1)
+    } finally { stop() }
+  })
+
+  it('does not poll when a WebSocket news listener is available', async () => {
+    getMock.mockResolvedValue([])
+    getLatestMock.mockResolvedValue([])
+    ;(window.api.news as any).isRealtimeConnected = () => true
+    ;(window.api.news as any).onConnectionState = vi.fn(() => vi.fn())
+    const stop = useNewsStore.getState().startRealtimeSync(15_000)
+    try {
+      await vi.advanceTimersByTimeAsync(1)
+      const initialFeedCalls = getMock.mock.calls.length
+      const initialLatestCalls = getLatestMock.mock.calls.length
+      await vi.advanceTimersByTimeAsync(60_000)
+      expect(getMock).toHaveBeenCalledTimes(initialFeedCalls)
+      expect(getLatestMock).toHaveBeenCalledTimes(initialLatestCalls)
+    } finally { stop() }
   })
 
   it('notifies new stream news once even when repeated by polling with another ID', async () => {
@@ -172,6 +231,42 @@ describe('useNewsStore real-time news updates', () => {
     expect(useNewsStore.getState().articles).toEqual([])
     expect(useNewsStore.getState().notifications).toEqual([])
     expect(onUpdateUnsubscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['forex_news.new', 'forex_news', 'Forex headline', 'Macro'],
+    ['stock.news.new', 'stock_news', 'Stock headline', 'Stocks']
+  ])('normalizes %s WebSocket events into news articles', (event, channel, title, category) => {
+    const articles = normalizeRealtimeNewsEvent({
+      event,
+      channel,
+      data: {
+        id: `event-${event}`,
+        original_title: title,
+        summary: 'Fresh event payload',
+        original_url: `https://example.com/${event}`,
+        source_name: 'Reuters',
+        published_at: '2026-12-10T12:00:00Z'
+      }
+    })
+
+    expect(articles).toHaveLength(1)
+    expect(articles[0]).toMatchObject({
+      id: `event-${event}`,
+      title,
+      category,
+      url: `https://example.com/${event}`,
+      source: 'Reuters',
+      publishedAt: Date.parse('2026-12-10T12:00:00Z')
+    })
+  })
+
+  it('ignores unrelated realtime events', () => {
+    expect(normalizeRealtimeNewsEvent({
+      event: 'market.trade',
+      channel: 'market_data',
+      data: { symbol: 'EURUSD', price: 1.2 }
+    })).toEqual([])
   })
 
   it('merges and deduplicates articles sorted by publishedAt descending', () => {
